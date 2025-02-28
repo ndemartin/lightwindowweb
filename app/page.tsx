@@ -1,101 +1,135 @@
-import Image from "next/image";
+'use client'
+
+import { useState, useEffect } from 'react'
+
+const presetColors = [
+  { 
+    name: "Cool White", 
+    value: "#E0FFFF",
+    description: "Crisp, icy white light that mimics daylight. Great for high-energy video calls but can be harsh in darker environments."
+  },
+  { 
+    name: "Neutral White", 
+    value: "#FFFFFF",
+    description: "Pure, bright white for maximum illumination. Best when you need a clean, evenly lit appearance."
+  },
+  { 
+    name: "Warm White", 
+    value: "#FFF5E1",
+    description: "Soft, warm glow that reduces harsh shadows. Ideal for a more natural, relaxed look."
+  },
+  { 
+    name: "Soft Red", 
+    value: "#FFB3B3",
+    description: "Adds warmth to skin tones, making your face appear healthier and less washed out. Good for evening calls or low-light conditions."
+  },
+  { 
+    name: "Orange/Amber", 
+    value: "#FFCC99",
+    description: "A cozy, golden hue that adds warmth without being too red. Helps balance skin tones in dim lighting."
+  },
+  { 
+    name: "Soft Blue", 
+    value: "#ADD8E6",
+    description: "Cool and calming, can reduce facial shine and create a modern, stylish look. Works well as a subtle background light."
+  },
+  { 
+    name: "Lavender Purple", 
+    value: "#D8BFD8",
+    description: "Soft, aesthetic lighting that adds a creative and relaxed ambiance. Great for evening or casual settings."
+  },
+  { 
+    name: "Slate Gray", 
+    value: "#708090",
+    description: "A muted, neutral gray tone that provides a soft, balanced lighting effect, reducing glare and reflections."
+  }
+]
 
 export default function Home() {
-  return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-semibold">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+  const [color, setColor] = useState(presetColors[1].value)
+  const [isFullscreen, setIsFullscreen] = useState(false)
+  const [tooltipText, setTooltipText] = useState("");
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+  useEffect(() => {
+    document.title = "Light Window";
+  }, []);
+
+  const toggleFullscreen = () => {
+    if (!isFullscreen) {
+      document.documentElement.requestFullscreen()
+      setIsFullscreen(true)
+    } else {
+      document.exitFullscreen()
+      setIsFullscreen(false)
+    }
+  }
+
+  return (
+    <main 
+      className="w-screen h-screen flex items-center justify-center"
+      style={{ 
+        backgroundColor: color,
+        transition: 'background-color 0.5s ease'
+      }}
+    >
+      <div className="fixed right-4 top-4 space-y-2">
+        <div className="bg-white/50 p-3 rounded-2xl shadow-lg space-y-3 backdrop-blur-md w-[150px]">
+          {/* Tooltip Positioned to the Left, only shown on hover */}
+          {tooltipText && (
+            <div className="absolute right-full mr-3 top-1/2 transform -translate-y-1/2 bg-black/90 text-white text-sm p-2 rounded-lg shadow-lg z-[999] w-[200px] pointer-events-none text-center hidden md:block">
+              <p>{tooltipText}</p>
+            </div>
+          )}
+          
+          {/* Color buttons */}
+          <div 
+            className="grid grid-cols-2 gap-2"
+            onMouseLeave={() => setTooltipText("")}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
+            {presetColors.map((preset) => (
+              <button
+                key={preset.name}
+                onMouseEnter={() => setTooltipText(preset.description)}
+                className="group relative w-full h-10 rounded-full border border-gray-400 transition-all hover:scale-105 hover:shadow-md flex items-center justify-center"
+                style={{ backgroundColor: preset.value }}
+                onClick={() => setColor(preset.value)}
+              >
+                <span className="sr-only">{preset.name}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* Custom color picker with rounded rainbow gradient border */}
+          <div className="relative">
+            <input
+              type="color"
+              value={color}
+              onChange={(e) => setColor(e.target.value)}
+              className="block w-full h-10 rounded-full cursor-pointer border-4"
+              style={{
+                borderImage: 'linear-gradient(90deg, red, orange, yellow, green, blue, indigo, violet) 1',
+                borderImageSlice: 1,
+                borderRadius: '50px'
+              }}
             />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:min-w-44"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            <div 
+              className="absolute inset-0 rounded-full pointer-events-none"
+              style={{
+                background: 'linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(0,0,0,0.2) 100%)',
+                mixBlendMode: 'overlay'
+              }}
+            />
+          </div>
+          
+          {/* Fullscreen toggle */}
+          <button
+            onClick={toggleFullscreen}
+            className="w-full h-10 bg-black/10 backdrop-blur-sm text-black/70 px-3 py-1.5 rounded-full hover:bg-black/20 transition-colors text-sm font-medium border border-gray-400"
           >
-            Read our docs
-          </a>
+            {isFullscreen ? 'Window' : 'Full'}
+          </button>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-6 flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
-  );
+      </div>
+    </main>
+  )
 }
